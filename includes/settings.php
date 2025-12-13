@@ -87,6 +87,20 @@ function clear_transients( $option, $old_value, $new_value ) {
 }
 add_filter( 'updated_option', 'clear_transients', 10, 3 );
 
+/**
+ * Send ping to Quaderno API when settings are saved
+*
+* @since  1.39
+* @return void
+ */
+function edd_quaderno_ping_on_settings_save( $option, $old_value, $new_value ) {
+	if ( isset( $_POST['edd_settings'] ) &&
+ 			 isset( $_POST['edd_settings']['edd_quaderno_token'] ) ) {
+		$request = new QuadernoRequest();
+		$request->find( 'ping' );
+	}
+}
+add_filter( 'update_option', 'edd_quaderno_ping_on_settings_save', 10, 3 );
 
 /**
 * Retrieve the absolute path to the file upload directory without the trailing slash
