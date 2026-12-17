@@ -1,7 +1,7 @@
 === Quaderno for EDD ===
 Contributors: polimorfico
 Tags: sales tax, vat, gst, verifactu, ticketbai
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.38.2
 License: GPLv3
