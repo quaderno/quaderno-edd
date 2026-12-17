@@ -69,6 +69,9 @@ Manual installation method requires downloading the Easy Digital Download Quader
 
 == Changelog ==
 
+= 1.38.2 – December 17, 2026 =
+* Fix: the Tax ID and Business Name saved in a customer's profile could be stored in the order whose ID matched the user ID, so a different customer's invoice could show them
+
 = 1.38.1 – November 17, 2025 =
 * Update: remove plugin requirement to support EDD Pro
 

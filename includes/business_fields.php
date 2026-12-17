@@ -159,7 +159,39 @@ function edd_quaderno_store_business_data( $order_id ) {
   }
 }
 add_action( 'edd_built_order', 'edd_quaderno_store_business_data', 100 );
-add_action( 'edd_user_profile_updated', 'edd_quaderno_store_business_data', 100 );
+
+/**
+* Store the Business Name & Tax ID in the customer when the profile is updated
+*
+* The edd_user_profile_updated hook passes a USER ID, not an order ID, so this
+* data must never be written to order meta.
+*
+* @since  1.38.2
+* @param  int $user_id
+* @return void
+*/
+function edd_quaderno_store_business_data_in_profile( $user_id ) {
+  $user_id = absint( $user_id );
+  if ( empty( $user_id ) ) {
+    return;
+  }
+
+  $customer = new EDD_Customer( $user_id, true );
+  if ( empty( $customer->id ) ) {
+    return;
+  }
+
+  if ( isset( $_POST['edd_tax_id'] ) ) {
+    $tax_id = htmlspecialchars( wp_unslash( $_POST['edd_tax_id'] ), ENT_QUOTES );
+    $customer->update_meta( 'tax_id', $tax_id );
+  }
+
+  if ( isset( $_POST['edd_business_name'] ) ) {
+    $business_name = htmlspecialchars( wp_unslash( $_POST['edd_business_name'] ), ENT_COMPAT );
+    $customer->update_meta( 'business_name', $business_name );
+  }
+}
+add_action( 'edd_user_profile_updated', 'edd_quaderno_store_business_data_in_profile', 100 );
 
 /**
 * Show the Business Name & Tax ID fields in the "View Order Details" page
