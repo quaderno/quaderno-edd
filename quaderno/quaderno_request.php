@@ -21,7 +21,7 @@ class QuadernoRequest {
 	private $content_type = 'application/json';
 	private $api_url = 'https://quadernoapp.com/api/v1/';
 	private $api_version = '20241028';
-	private $plugin_version = '1.38.1';
+	private $plugin_version = '1.38.2';
 	private $request_methods = null;
 	private $request_endpoint = null;
 	private $request_body = null;
