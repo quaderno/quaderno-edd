@@ -4,7 +4,7 @@
  * Plugin Name: Quaderno for EDD
  * Plugin URI: https://wordpress.org/plugins/edd-quaderno/
  * Description:  Automatically calculate tax rates & generate automatic invoices for your Easy Digital Downloads store.
- * Version: 1.38.3
+ * Version: 1.38.4
  * Author: Quaderno
  * Author URI: https://quaderno.io/integrations/easy-digital-downloads/?utm_source=wordpress&utm_campaign=edd
  * License: GPL v3
