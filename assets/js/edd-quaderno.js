@@ -43,4 +43,10 @@ jQuery(document).ready(function($) {
     });
   }
 
+  // The change event doesn't fire for fields that are already filled when the page loads
+  // (e.g. a customer with a saved address), so calculate the taxes right away
+  if ( $form.find('#card_zip').val() ) {
+    recalculate_taxes();
+  }
+
 });

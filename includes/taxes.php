@@ -101,6 +101,21 @@ function edd_quaderno_tax_rate( $rate, $customer_country, $customer_state )
 	$city = isset($_POST['card_city']) ? $_POST['card_city'] : '';
 	$tax_id = isset($_POST['edd_tax_id']) ? $_POST['edd_tax_id'] : '';
 
+	// No address is posted when loading the checkout (or when another plugin re-renders the cart without it),
+	// so a returning customer would see the cart without tax and be charged with it at purchase.
+	// Use the customer's saved address in that case, but only if it is in the same country.
+	if ( ! isset( $_POST['card_zip'] ) && is_user_logged_in() && function_exists( 'edd_get_customer_address' ) ) {
+		$saved_address = edd_get_customer_address();
+
+		if ( ! empty( $saved_address['zip'] ) && ( empty( $saved_address['country'] ) || $saved_address['country'] === $customer_country ) ) {
+			$postal_code = $saved_address['zip'];
+
+			if ( ! isset( $_POST['card_city'] ) ) {
+				$city = $saved_address['city'];
+			}
+		}
+	}
+
 	// No tax id is set when loading the checkout
 	if ( ! $tax_id && is_user_logged_in() && function_exists('edd_get_customer_by') ) {
 		$customer = edd_get_customer_by( 'user_id', get_current_user_id() );
