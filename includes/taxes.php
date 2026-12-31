@@ -40,9 +40,11 @@ function edd_quaderno_tax_code()
 * @param  string $country
 * @param  string $postal_code
 * @param  string $tax_id
+* @param  string $tax_code Optional. Defaults to the tax code of the cart (see edd_quaderno_tax_code()).
+*                          Pass it explicitly when there is no cart, e.g. renewals, webhooks or refunds.
 * @return float
 */
-function edd_quaderno_tax( $country, $postal_code, $city, $tax_id )
+function edd_quaderno_tax( $country, $postal_code, $city, $tax_id, $tax_code = '' )
 {
 	global $edd_options;
 
@@ -51,7 +53,7 @@ function edd_quaderno_tax( $country, $postal_code, $city, $tax_id )
 		'to_postal_code' => $postal_code,
 		'to_city' => $city,
 		'tax_id' => $tax_id,
-		'tax_code' => edd_quaderno_tax_code()
+		'tax_code' => $tax_code ?: edd_quaderno_tax_code()
 	);
 
 	$slug = 'quaderno_tax_' . md5( implode( $params ) );
@@ -61,6 +63,25 @@ function edd_quaderno_tax( $country, $postal_code, $city, $tax_id )
 	}
 
 	return apply_filters( 'quaderno_tax_calculation', $tax, $country, $postal_code, $city, $tax_id );
+}
+
+/**
+* Calculate tax for an order item, using the tax code of its product
+*
+* The cart is empty when an order is processed outside of the checkout
+* (renewals, gateway webhooks, refunds), so the tax code must come from the product.
+*
+* @since  1.38.3
+* @param  int    $product_id
+* @param  string $country
+* @param  string $postal_code
+* @param  string $city
+* @param  string $tax_id
+* @return object
+*/
+function edd_quaderno_tax_for_product( $product_id, $country, $postal_code, $city, $tax_id )
+{
+	return edd_quaderno_tax( $country, $postal_code, $city, $tax_id, edd_quaderno_read_tax_code_field( $product_id ) );
 }
 
 /**

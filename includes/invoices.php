@@ -41,7 +41,14 @@ function edd_quaderno_create_invoice( $order_id ) {
 	$business_name = edd_quaderno_get_payment_meta( $order_id, 'business_name' );
 	
 	// Get the taxes
-	$tax = edd_quaderno_tax( $address->country, $address->postal_code, $address->city, $tax_id );
+	// There's no cart when the invoice is created outside of the checkout (e.g. renewals),
+	// so the tax code is read from the products in the order.
+	$first_item = reset( $order->items );
+	if ( $first_item ) {
+		$tax = edd_quaderno_tax_for_product( $first_item->product_id, $address->country, $address->postal_code, $address->city, $tax_id );
+	} else {
+		$tax = edd_quaderno_tax( $address->country, $address->postal_code, $address->city, $tax_id );
+	}
 	$tax = apply_filters( 'quaderno_invoice_tax', $tax, $order );
 
 	// Add the invoice params
@@ -152,13 +159,16 @@ function edd_quaderno_create_invoice( $order_id ) {
 			$discount_rate = $item->discount / $item->subtotal * 100;
 		}
 
+		// Each item is taxed with its own product's tax code
+		$item_tax = apply_filters( 'quaderno_invoice_tax', edd_quaderno_tax_for_product( $item->product_id, $address->country, $address->postal_code, $address->city, $tax_id ), $order );
+
 		$new_item = array(
 			'product_code' => $sku != '-' ? $sku : '',
 			'description' => get_quaderno_item_description( $item ),
 			'quantity' => $item->quantity,
 			'amount' => round($item->total, 2),
       'discount_rate' => $discount_rate,
-			'tax' => $tax
+			'tax' => $item_tax
 		);
 
     array_push( $transaction_items, $new_item );

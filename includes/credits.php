@@ -36,11 +36,21 @@ function edd_quaderno_create_credit( $order_id, $refund_id, $all_refunded ) {
 		return;
 	}
 
-	// Get the taxes
-	$tax = edd_quaderno_tax( $order->address->country,
-													 $order->address->postal_code,
-													 $order->address->city,
-													 edd_quaderno_get_payment_meta( $order_id, 'tax_id' ) );
+	// Get the taxes (there's no cart in a refund, so the tax code is read from the refunded products)
+	$tax_id = edd_quaderno_get_payment_meta( $order_id, 'tax_id' );
+	$first_item = reset( $refund->items );
+	if ( $first_item ) {
+		$tax = edd_quaderno_tax_for_product( $first_item->product_id,
+																				 $order->address->country,
+																				 $order->address->postal_code,
+																				 $order->address->city,
+																				 $tax_id );
+	} else {
+		$tax = edd_quaderno_tax( $order->address->country,
+														 $order->address->postal_code,
+														 $order->address->city,
+														 $tax_id );
+	}
 
 	// Let's create the transaction
   $transaction = new QuadernoTransaction(array(
@@ -85,7 +95,11 @@ function edd_quaderno_create_credit( $order_id, $refund_id, $all_refunded ) {
 			'quantity' => -$item->quantity,
 			'amount' => -round($item->total, 2),
       'discount_rate' => -$discount_rate,
-			'tax' => $tax
+			'tax' => edd_quaderno_tax_for_product( $item->product_id,
+																						 $order->address->country,
+																						 $order->address->postal_code,
+																						 $order->address->city,
+																						 $tax_id )
 		);
 
     array_push( $transaction_items, $new_item );

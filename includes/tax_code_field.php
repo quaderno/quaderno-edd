@@ -70,7 +70,7 @@ function edd_quaderno_read_tax_code_field( $post_id ) {
 
   if ( isset( $is_ebook ) && 'yes' == $is_ebook ) {
     return 'ebook';
-  } elseif ( isset( $tax_code ) ) {
+  } elseif ( ! empty( $tax_code ) ) {
     return $tax_code;
   } else {
     return 'eservice';
