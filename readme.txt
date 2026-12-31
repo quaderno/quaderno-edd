@@ -3,7 +3,7 @@ Contributors: polimorfico
 Tags: sales tax, vat, gst, verifactu, ticketbai
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.38.2
+Stable tag: 1.38.3
 License: GPLv3
 
 Automate global tax calculations and compliant invoicing for Easy Digital Downloads. Handle sales tax, VAT, GST worldwide with instant reports.
@@ -68,6 +68,11 @@ Manual installation method requires downloading the Easy Digital Download Quader
 4. Example of an invoice
 
 == Changelog ==
+
+= 1.38.3 – December 31, 2026 =
+* Fix: invoices and credit notes created outside of the checkout, such as subscription renewals, used the e-Service tax code instead of the product's tax code
+* Fix: each item in an order with several products is now taxed with its own product's tax code
+* Fix: products with no saved tax code now fall back to e-Service
 
 = 1.38.2 – December 17, 2026 =
 * Fix: the Tax ID and Business Name saved in a customer's profile could be stored in the order whose ID matched the user ID, so a different customer's invoice could show them
